@@ -1,0 +1,28 @@
+MASHIA SOCIAL — ENABLE SHARED POSTS AND COMMENTS
+
+This build uses the existing Firebase project mashia-social-v1. Firebase Authentication is already configured in the site. To make posts, likes and comments visible to all signed-in users, finish these one-time steps:
+
+1) Open https://console.firebase.google.com/ and select mashia-social-v1.
+2) Build > Firestore Database > Create database. Choose Production mode and a nearby region. Finish setup.
+3) In Firestore Database > Rules, replace the rules with the contents of firestore.rules in this ZIP and click Publish.
+4) Build > Storage > Get started. Finish setup.
+5) In Storage > Rules, replace the rules with the contents of storage.rules in this ZIP and click Publish.
+6) Authentication > Sign-in method: make sure Email/Password is enabled.
+7) Authentication > Settings > Authorized domains: ensure mashiakedishi187-hash.github.io is listed.
+8) Upload the contents of the Mashia-social-main folder to the existing GitHub Pages repository and commit.
+9) Open the site, create accounts using different email addresses on two devices, and publish a test photo. Signed-in users should see the same feed and comments.
+
+WHAT IS SHARED
+- Posts and uploaded photo/video media
+- Likes
+- Comments
+
+WHAT IS NOT YET SHARED
+- Stories, direct messages, follows/follower counts, and user profile edits still use local browser storage. Live streaming is not connected.
+
+IMPORTANT SECURITY NOTES
+- These are starter rules for a small test deployment, not a complete production moderation system.
+- Any signed-in user can read the shared feed and add likes/comments. Only the post owner can delete their post.
+- The admin panel in this build is a hidden UI, NOT secure server-side admin authorization. Do not use it to manage real users or delete other users' data.
+- Never publish Firebase service-account keys or private server credentials. The Firebase web config in index.html is intended for client apps; Firestore and Storage rules provide access control.
+- Add App Check, moderation/reporting, rate limits, and stronger rules before public launch.
