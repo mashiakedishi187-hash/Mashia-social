@@ -35,7 +35,8 @@ main{padding:12px}.screen{display:none}.screen.active{display:block}
 .gridposts{display:grid;grid-template-columns:repeat(3,1fr);gap:3px}.gridposts img,.gridposts video{width:100%;aspect-ratio:1;object-fit:cover;background:#222}
 .empty{text-align:center;padding:35px 10px;color:var(--muted)}.tag{font-size:11px;background:#252532;border-radius:20px;padding:5px 9px;color:var(--cyan)}
 .livebox{height:250px;border-radius:16px;background:radial-gradient(circle at center,#4a173b,#11111a 65%);display:grid;place-items:center;text-align:center;padding:20px}.live-dot{display:inline-block;width:8px;height:8px;background:#ff315e;border-radius:50%;margin-right:5px}
-.small{font-size:12px}.filelabel{display:inline-block;background:#292936;padding:10px 12px;border-radius:10px;margin:4px 4px 4px 0;color:#ddd}
+.small{font-size:12px}
+.admin-stat{background:#20202a;border:1px solid #393946;border-radius:13px;padding:14px;flex:1;min-width:100px}.admin-stat b{display:block;font-size:24px;color:var(--cyan)}.filelabel{display:inline-block;background:#292936;padding:10px 12px;border-radius:10px;margin:4px 4px 4px 0;color:#ddd}
 a{color:var(--cyan)}
 </style>
 </head>
@@ -67,6 +68,14 @@ a{color:var(--cyan)}
 <section id="chat" class="screen"><div class="section-title">Messages</div><div id="chat-list"></div><div id="chat-view" style="display:none"><button class="secondary" onclick="closeChat()">← Messages</button><h3 id="chat-name"></h3><div id="chat-log" class="chatlog"></div><div class="row"><input id="chat-input" class="field" placeholder="Write a message…" style="margin:5px 0"><button class="secondary" onclick="sendMessage()">Send</button></div></div></section>
 <section id="profile" class="screen"><div class="profile-top"><div class="avatar" id="my-avatar">M</div><h2 id="my-name">Mashia Creator</h2><div class="muted" id="my-handle">@mashia</div><div class="stats"><div><b id="post-count">0</b><small>Posts</small></div><div><b id="follower-count">0</b><small>Followers</small></div><div><b id="following-count">0</b><small>Following</small></div></div><div class="row wrap" style="justify-content:center"><button class="secondary" onclick="editProfile()">Edit profile</button><button class="secondary" id="logout-btn">Log out</button></div></div><div class="panel"><b>About</b><p class="muted small" id="bio">Welcome to my Mashia Social profile.</p></div><div class="gridposts" id="my-grid"></div></section>
 <section id="live" class="screen"><div class="section-title">Live</div><div class="livebox"><div><div style="font-size:40px">🔴</div><h2>Go Live</h2><p class="muted small">Live streaming needs a secure streaming server and camera permissions.</p><button class="primary" onclick="alert('Live streaming is not connected yet. This first version is a front-end prototype; connect a streaming service to broadcast to other users.')">Start live stream</button></div></div><div class="panel"><span class="tag">Coming next</span><p class="muted small">Live broadcasts will be added when a streaming backend is connected.</p></div></section>
+<section id="admin" class="screen">
+<div class="section-title">👑 Mashia Social Admin</div>
+<div class="panel"><span class="tag">Device admin preview</span><p class="muted small">These figures are only for data saved in this browser/device. This panel is not protected against someone who knows the secret word.</p>
+<div class="row wrap"><div class="admin-stat"><b id="admin-posts">0</b><span class="small muted">Posts on this device</span></div><div class="admin-stat"><b id="admin-stories">0</b><span class="small muted">Stories on this device</span></div><div class="admin-stat"><b id="admin-following">0</b><span class="small muted">Following</span></div></div>
+<button class="secondary" style="margin-top:12px" onclick="refreshAdmin()">Refresh figures</button></div>
+<div class="panel"><b>Local moderation</b><p class="muted small">Clear posts saved on this device. This cannot remove posts from other users' devices.</p><button class="secondary" onclick="adminClearPosts()">Clear this device's posts</button></div>
+<button class="secondary" onclick="showScreen('home')">← Back to Home</button>
+</section>
 </main>
 <nav class="bottom">
 <button class="nav active" data-screen="home" onclick="showScreen('home')"><strong>⌂</strong>Home</button>
@@ -80,6 +89,42 @@ a{color:var(--cyan)}
 const $=id=>document.getElementById(id);
 let posts=[],stories=[],following=new Set(),chats={},activeChat=null,profile={name:"Mashia Creator",handle:"@mashia",bio:"Welcome to my Mashia Social profile."};
 let selectedMedia=null,selectedStory=null;
+function refreshAdmin(){
+  $('admin-posts').textContent=posts.length;
+  $('admin-stories').textContent=stories.length;
+  $('admin-following').textContent=following.size;
+}
+function openAdminFromLogin(){
+  const wordField=document.getElementById('auth-email');
+  const passwordField=document.getElementById('auth-password');
+  if(!wordField || !passwordField)return false;
+  const correctWord=wordField.value.trim().toUpperCase()==='MASHIA2026';
+  const correctPassword=passwordField.value==='Mashia@Social#2026';
+  if(!correctWord || !correctPassword){
+    const message=document.getElementById('auth-message');
+    if(message)message.textContent='Admin secret word or password is incorrect.';
+    return false;
+  }
+  wordField.value='';
+  passwordField.value='';
+  const message=document.getElementById('auth-message');
+  if(message)message.textContent='';
+  document.getElementById('auth-screen').style.display='none';
+  refreshAdmin();
+  showScreen('admin');
+  return true;
+}
+['auth-email','auth-password'].forEach(id=>{
+  document.getElementById(id).addEventListener('keydown',function(event){
+    if(event.key==='Enter'){
+      if(openAdminFromLogin())event.preventDefault();
+    }
+  });
+});
+function adminClearPosts(){
+  if(!confirm('Delete all posts saved on THIS device? This cannot be undone.'))return;
+  posts=[];save();refreshAdmin();renderFeed();alert('Local posts cleared.');
+}
 function load(){try{posts=JSON.parse(localStorage.getItem('ms_posts')||'[]');stories=JSON.parse(localStorage.getItem('ms_stories')||'[]');following=new Set(JSON.parse(localStorage.getItem('ms_following')||'[]'));chats=JSON.parse(localStorage.getItem('ms_chats')||'{}');profile={...profile,...JSON.parse(localStorage.getItem('ms_profile')||'{}')}}catch(e){}}
 function save(){localStorage.setItem('ms_posts',JSON.stringify(posts));localStorage.setItem('ms_stories',JSON.stringify(stories));localStorage.setItem('ms_following',JSON.stringify([...following]));localStorage.setItem('ms_chats',JSON.stringify(chats));localStorage.setItem('ms_profile',JSON.stringify(profile))}
 function showScreen(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('active',s.id===id));document.querySelectorAll('.nav').forEach(n=>n.classList.toggle('active',n.dataset.screen===id));if(id==='home')renderFeed();if(id==='explore')renderExplore();if(id==='chat')renderChats();if(id==='profile')renderProfile();if(id==='create'){}}
