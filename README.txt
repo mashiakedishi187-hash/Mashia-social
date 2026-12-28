@@ -1,13 +1,20 @@
-# Mashia Social — Version 1.0
+MASHIA SOCIAL — AUTH VERSION
 
-## Run it
-Open `index.html` in a browser, or upload all files in this folder to a GitHub Pages repository.
+This version adds Firebase Authentication:
+- Create an account with display name, email and password
+- Log in
+- Send password reset email
+- Log out
 
-## Install on Android
-1. Publish the folder using GitHub Pages (or another HTTPS host).
-2. Open the published site in Chrome on Android.
-3. Use Chrome's menu → Install app / Add to Home screen.
-4. For an Android APK, open the published URL in PWABuilder and package it for Android.
+IMPORTANT SETUP:
+1. In Firebase Console, open project mashia-social-v1.
+2. Authentication > Get started.
+3. Sign-in method > enable Email/Password > Save.
+4. Authentication > Settings > Authorized domains: make sure your GitHub Pages domain is listed (for example, yourname.github.io).
+5. Upload/replace the website files in your GitHub Pages repository.
 
-## Important limits of this first version
-This is a local-first front-end prototype. Posts, likes, comments, stories, and demo chats are stored in the browser on one device. They are not shared with other users. Real accounts, secure cross-device storage, real-time messaging, follower counts, moderation, and live video broadcasting require a backend and streaming service. Do not use real passwords or private information in this demo.
+NOTES:
+- The Firebase web config is public client configuration; never publish service-account JSON or private server keys.
+- This version uses Firebase Authentication only. Posts, stories, likes, comments and demo chats are still saved in this browser/device only; they are not shared between users.
+- Firebase Authentication does not make the feed a shared social network. Cloud Firestore and Storage plus secure security rules are needed for shared posts, profiles and media.
+- Use a strong password and do not share it with anyone.
