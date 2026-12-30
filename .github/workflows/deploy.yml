@@ -27,6 +27,11 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: chatgpt-action
+        uses: unsafecoerce/chatgpt-action@release/v2
+        with:
+          path: .
+
       - name: Setup GitHub Pages
         uses: actions/configure-pages@v5
 
@@ -38,3 +43,4 @@ jobs:
       - name: Deploy website
         id: deployment
         uses: actions/deploy-pages@v4
+
