@@ -1,0 +1,60 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function isSelf(uid) { return signedIn() && request.auth.uid == uid; }
+
+    match /posts/{postId} {
+      allow read: if signedIn();
+      allow create: if signedIn()
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.author is string
+        && request.resource.data.caption is string
+        && request.resource.data.url is string
+        && request.resource.data.type in ['', 'image', 'video']
+        && request.resource.data.likes is list
+        && request.resource.data.comments is list;
+      allow update: if signedIn()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['likes','comments'])
+        && request.resource.data.likes is list
+        && request.resource.data.comments is list;
+      allow delete: if signedIn() && resource.data.uid == request.auth.uid;
+    }
+
+    match /users/{uid} {
+      allow read: if signedIn();
+      allow create, update, delete: if isSelf(uid);
+      match /following/{targetUid} {
+        allow read: if signedIn();
+        allow create: if isSelf(uid) && request.resource.data.uid == targetUid;
+        allow delete: if isSelf(uid);
+        allow update: if false;
+      }
+      match /notifications/{notificationId} {
+        allow read, update, delete: if isSelf(uid);
+        allow create: if signedIn()
+          && request.resource.data.fromUid == request.auth.uid
+          && request.resource.data.type in ['follow','friend_request'];
+      }
+      match /stats/{statId} {
+        allow read: if signedIn();
+        allow write: if isSelf(uid);
+      }
+    }
+
+    match /friendRequests/{requestId} {
+      allow read: if signedIn()
+        && (resource.data.fromUid == request.auth.uid || resource.data.toUid == request.auth.uid);
+      allow create: if signedIn()
+        && request.resource.data.fromUid == request.auth.uid
+        && request.resource.data.toUid is string
+        && request.resource.data.toUid != request.auth.uid
+        && request.resource.data.status == 'pending';
+      allow update: if signedIn()
+        && resource.data.toUid == request.auth.uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','acceptedAt'])
+        && request.resource.data.status in ['accepted','declined'];
+      allow delete: if signedIn() && resource.data.fromUid == request.auth.uid;
+    }
+  }
+}

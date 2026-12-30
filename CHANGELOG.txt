@@ -1,0 +1,12 @@
+Mashia Social upgrade
+- Added ~2-second animated startup screen.
+- Added editable profile, bio, Cloudinary avatar upload and post history.
+- Added People search, follow/unfollow and friend request actions.
+- Added in-app notifications list.
+- Added comment modal instead of browser prompt.
+- Added Settings with local mute/block controls.
+- Kept Firebase Auth, Firestore feed, and Cloudinary media uploads.
+- Live streaming intentionally not included.
+- Added in-app photo capture and video recording entry points for mobile devices.
+- Added gallery selection for existing photos and videos.
+- Added like/unlike toggle with a visible liked state and live like count.
