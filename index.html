@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#09090d">
+  <meta name="description" content="Mashia Social — share text, photos and videos.">
+  <title>Mashia Social</title>
+  <style>
+    :root{--bg:#09090d;--panel:#14141c;--panel2:#1c1c27;--line:#292936;--text:#f7f7fb;--muted:#a5a5b5;--pink:#ff3f83;--purple:#8b5cf6;--good:#38d996;--danger:#ff647c}
+    *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+    button,input,textarea{font:inherit}button{cursor:pointer;border:0;color:white;background:linear-gradient(110deg,var(--pink),var(--purple));padding:11px 16px;border-radius:12px;font-weight:700}
+    button:disabled{opacity:.55;cursor:not-allowed}.ghost{background:var(--panel2);border:1px solid var(--line)}.danger{background:#47202b}
+    .top{position:sticky;top:0;z-index:5;background:#09090deF;backdrop-filter:blur(16px);border-bottom:1px solid var(--line);padding:13px max(16px,calc((100% - 680px)/2));display:flex;align-items:center;justify-content:space-between}
+    .brand{font-weight:900;font-size:21px;letter-spacing:-.7px}.brand span{color:var(--pink)}main{max-width:680px;margin:auto;padding:18px 14px 100px}
+    .panel,.post,.auth{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px;margin:0 0 15px}
+    .muted{color:var(--muted)}.small{font-size:12px}.hidden{display:none!important}
+    input,textarea{width:100%;background:#0e0e15;border:1px solid var(--line);border-radius:12px;color:white;padding:13px;outline:none}
+    textarea{resize:vertical;min-height:100px}input:focus,textarea:focus{border-color:var(--purple)}
+    .field{margin:10px 0}.row{display:flex;gap:9px;align-items:center;flex-wrap:wrap}.between{justify-content:space-between}
+    .tabs{display:flex;gap:8px;margin-bottom:15px}.tabs button{flex:1}.tabs .active{outline:2px solid #ff8db6}
+    .post-head{display:flex;align-items:center;gap:10px;margin-bottom:12px}.avatar{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,var(--pink),var(--purple));font-weight:900}
+    .post-media{width:100%;max-height:520px;object-fit:contain;background:#050508;border-radius:13px;margin-top:10px}
+    .post-actions{display:flex;gap:10px;margin-top:12px}.post-actions button{background:var(--panel2);border:1px solid var(--line);padding:8px 12px}
+    .comment{border-top:1px solid var(--line);padding:9px 0}.status{padding:10px 12px;border-radius:10px;background:var(--panel2);margin:10px 0;color:var(--muted);white-space:pre-wrap}
+    .status.error{color:#ff9aa9}.status.ok{color:#85f0c4}.bottom{position:fixed;bottom:0;left:0;right:0;background:#101017f2;backdrop-filter:blur(16px);border-top:1px solid var(--line);display:flex;justify-content:center;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));z-index:6}
+    .bottom button{background:transparent;color:var(--muted);padding:8px 13px}.bottom button.active{color:white;background:var(--panel2)}
+    .empty{text-align:center;padding:35px 15px;color:var(--muted)}.filehint{font-size:12px;color:var(--muted);margin-top:6px}
+    .progress{height:6px;background:#292936;border-radius:8px;overflow:hidden;margin-top:10px}.progress>div{height:100%;width:0;background:linear-gradient(90deg,var(--pink),var(--purple))}
+    @media(min-width:700px){main{padding-top:24px}.bottom{max-width:680px;margin:auto;border:1px solid var(--line);border-bottom:0;border-radius:16px 16px 0 0}}
+  </style>
+</head>
+<body>
+<header class="top"><div class="brand">Mashia <span>Social</span></div><div id="userLabel" class="muted small">Not signed in</div></header>
+<main>
+  <section id="authScreen" class="auth">
+    <h2 id="authTitle">Welcome to Mashia Social</h2>
+    <p class="muted">Sign in or create an account to share with everyone.</p>
+    <div class="field"><input id="email" type="email" autocomplete="email" placeholder="Email address"></div>
+    <div class="field"><input id="password" type="password" autocomplete="current-password" placeholder="Password (at least 6 characters)"></div>
+    <div class="row"><button id="loginBtn">Log in</button><button id="signupBtn" class="ghost">Create account</button></div>
+    <p><button id="resetBtn" class="ghost">Forgot password?</button></p>
+    <div id="authStatus" class="status hidden"></div>
+  </section>
+
+  <section id="appScreen" class="hidden">
+    <div class="tabs"><button id="feedTab" class="active">Feed</button><button id="createTab" class="ghost">＋ Create post</button></div>
+    <section id="feedView">
+      <div id="feedStatus" class="status hidden"></div>
+      <div id="feed"><div class="empty">Loading posts…</div></div>
+    </section>
+    <section id="createView" class="panel hidden">
+      <h2>Create a post</h2>
+      <p class="muted">Write something, upload a photo, upload a video, or combine text with media.</p>
+      <div class="field"><textarea id="caption" maxlength="5000" placeholder="What's happening? (Optional when you add a photo or video)"></textarea></div>
+      <div class="field"><label for="mediaFile"><strong>Add a photo or video (optional)</strong></label><input id="mediaFile" type="file" accept="image/*,video/*"><div class="filehint">You can publish text-only, photo-only, video-only, or text with media. Maximum file size: 100 MB.</div></div>
+      <div id="uploadProgress" class="progress hidden"><div id="progressBar"></div></div>
+      <button id="publishBtn" style="width:100%">Publish post</button>
+      <div id="createStatus" class="status hidden"></div>
+    </section>
+    <section id="profileView" class="panel hidden"><h2>Your profile</h2><p id="profileEmail" class="muted"></p><button id="logoutBtn" class="ghost">Log out</button></section>
+  </section>
+</main>
+<nav id="bottomNav" class="bottom hidden"><button id="navFeed" class="active">⌂ Feed</button><button id="navCreate">＋ Post</button><button id="navProfile">☻ Profile</button></nav>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, onAuthStateChanged, createUserWithEmailAndPassword, signInWithEmailAndPassword, sendPasswordResetEmail, signOut, updateProfile } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getFirestore, collection, addDoc, onSnapshot, query, orderBy, doc, updateDoc, arrayUnion, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyAAwx-DlYqNGUGHavtj85KNWukB3pqs7R8",
+  authDomain: "mashia-social-v1.firebaseapp.com",
+  projectId: "mashia-social-v1",
+  storageBucket: "mashia-social-v1.firebasestorage.app",
+  messagingSenderId: "461766620362",
+  appId: "1:461766620362:web:2bd7327f48edc0ad2c7033",
+  measurementId: "G-LT652N24ZQ"
+};
+
+// Check these two values in your Cloudinary dashboard before publishing.
+const CLOUDINARY_CLOUD_NAME = "x70fpy9e";
+const CLOUDINARY_UPLOAD_PRESET = "Mashia_social";
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+const $ = id => document.getElementById(id);
+let currentUser = null;
+let unsubscribePosts = null;
+let postsCache = [];
+
+function status(id, message, kind="") {
+  const el=$(id); el.textContent=message; el.className="status"+(kind?" "+kind:"");
+  el.classList.remove("hidden");
+}
+function clearStatus(id){$(id).classList.add("hidden");}
+function escapeHTML(value=""){return String(value).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function showView(view){
+  $("feedView").classList.toggle("hidden",view!=="feed");
+  $("createView").classList.toggle("hidden",view!=="create");
+  $("profileView").classList.toggle("hidden",view!=="profile");
+  $("feedTab").classList.toggle("active",view==="feed");
+  $("createTab").classList.toggle("active",view==="create");
+  ["navFeed","navCreate","navProfile"].forEach((id,i)=>$(id).classList.toggle("active",["feed","create","profile"][i]===view));
+}
+$("feedTab").onclick=$("navFeed").onclick=()=>showView("feed");
+$("createTab").onclick=$("navCreate").onclick=()=>showView("create");
+$("navProfile").onclick=()=>showView("profile");
+
+$("signupBtn").onclick=async()=>{
+  clearStatus("authStatus");
+  try{
+    const email=$("email").value.trim(), password=$("password").value;
+    if(!email||password.length<6) throw new Error("Enter a valid email and a password with at least 6 characters.");
+    const cred=await createUserWithEmailAndPassword(auth,email,password);
+    await updateProfile(cred.user,{displayName:email.split("@")[0]});
+  }catch(e){status("authStatus",friendlyError(e),"error");}
+};
+$("loginBtn").onclick=async()=>{
+  clearStatus("authStatus");
+  try{await signInWithEmailAndPassword(auth,$("email").value.trim(),$("password").value);}
+  catch(e){status("authStatus",friendlyError(e),"error");}
+};
+$("resetBtn").onclick=async()=>{
+  try{const email=$("email").value.trim();if(!email)throw new Error("Enter your email address first.");await sendPasswordResetEmail(auth,email);status("authStatus","Password reset email sent. Check your inbox.","ok");}
+  catch(e){status("authStatus",friendlyError(e),"error");}
+};
+$("logoutBtn").onclick=()=>signOut(auth);
+function friendlyError(e){
+  const code=e?.code||"";
+  if(code.includes("permission-denied"))return "Firebase blocked this action. Check your Firestore security rules.";
+  if(code.includes("storage/unauthorized"))return "Upload was not authorized. Check your Cloudinary upload preset.";
+  if(code.includes("email-already-in-use"))return "That email already has an account. Please log in.";
+  if(code.includes("invalid-credential"))return "Email or password is incorrect.";
+  return e?.message||"Something went wrong. Please try again.";
+}
+
+onAuthStateChanged(auth,user=>{
+  currentUser=user;
+  $("authScreen").classList.toggle("hidden",!!user);
+  $("appScreen").classList.toggle("hidden",!user);
+  $("bottomNav").classList.toggle("hidden",!user);
+  $("userLabel").textContent=user?(user.displayName||user.email):"Not signed in";
+  if(user){
+    $("profileEmail").textContent=user.email||"";
+    showView("feed"); listenForPosts();
+  }else{
+    if(unsubscribePosts){unsubscribePosts();unsubscribePosts=null;}
+    $("feed").innerHTML='<div class="empty">Sign in to see posts.</div>';
+  }
+});
+
+function listenForPosts(){
+  if(unsubscribePosts)unsubscribePosts();
+  const q=query(collection(db,"posts"),orderBy("createdAt","desc"));
+  unsubscribePosts=onSnapshot(q,snapshot=>{
+    postsCache=snapshot.docs.map(d=>({id:d.id,...d.data()}));
+    renderFeed();
+    clearStatus("feedStatus");
+  },err=>status("feedStatus","Could not load posts: "+friendlyError(err),"error"));
+}
+function renderFeed(){
+  if(!postsCache.length){$("feed").innerHTML='<div class="empty">No posts yet. Be the first to share something!</div>';return;}
+  $("feed").innerHTML=postsCache.map(p=>{
+    const name=escapeHTML(p.author||"Mashia user"), handle=escapeHTML(p.handle||"");
+    const caption=p.caption?`<p style="white-space:pre-wrap;overflow-wrap:anywhere">${escapeHTML(p.caption)}</p>`:"";
+    let media="";
+    if(p.url&&p.type==="video")media=`<video class="post-media" src="${escapeHTML(p.url)}" controls playsinline preload="metadata"></video>`;
+    else if(p.url&&p.type==="image")media=`<img class="post-media" src="${escapeHTML(p.url)}" alt="Post image" loading="lazy">`;
+    const likes=Array.isArray(p.likes)?p.likes:[];
+    const comments=Array.isArray(p.comments)?p.comments:[];
+    return `<article class="post" data-id="${escapeHTML(p.id)}">
+      <div class="post-head"><div class="avatar">${escapeHTML(name.slice(0,1).toUpperCase())}</div><div><strong>${name}</strong><div class="muted small">${handle}</div></div></div>
+      ${caption}${media}
+      <div class="post-actions"><button data-like="${escapeHTML(p.id)}">♥ ${likes.length} Like${likes.length===1?"":"s"}</button><button data-comment="${escapeHTML(p.id)}">Comment (${comments.length})</button></div>
+      <div class="comments">${comments.slice(-5).map(c=>`<div class="comment"><strong>${escapeHTML(c.author||"User")}</strong> ${escapeHTML(c.text||"")}</div>`).join("")}</div>
+    </article>`;
+  }).join("");
+  $("feed").querySelectorAll("[data-like]").forEach(b=>b.onclick=()=>likePost(b.dataset.like));
+  $("feed").querySelectorAll("[data-comment]").forEach(b=>b.onclick=()=>commentPost(b.dataset.comment));
+}
+async function likePost(id){
+  try{await updateDoc(doc(db,"posts",id),{likes:arrayUnion(currentUser.uid)});}
+  catch(e){status("feedStatus","Could not like post: "+friendlyError(e),"error");}
+}
+async function commentPost(id){
+  const text=prompt("Write your comment:");
+  if(!text||!text.trim())return;
+  try{await updateDoc(doc(db,"posts",id),{comments:arrayUnion({uid:currentUser.uid,author:currentUser.displayName||currentUser.email,text:text.trim(),createdAt:Date.now()})});}
+  catch(e){status("feedStatus","Could not add comment: "+friendlyError(e),"error");}
+}
+
+async function uploadToCloudinary(file){
+  if(CLOUDINARY_CLOUD_NAME==="YOUR_CLOUD_NAME"||CLOUDINARY_UPLOAD_PRESET==="YOUR_UNSIGNED_UPLOAD_PRESET")throw new Error("Add your Cloudinary cloud name and unsigned upload preset in index.html.");
+  const endpoint=`https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/${file.type.startsWith("video/")?"video":"image"}/upload`;
+  const data=new FormData();data.append("file",file);data.append("upload_preset",CLOUDINARY_UPLOAD_PRESET);data.append("folder",`mashia-social/${currentUser.uid}/posts`);
+  const response=await fetch(endpoint,{method:"POST",body:data});
+  const result=await response.json();
+  if(!response.ok)throw new Error(result?.error?.message||"Cloudinary upload failed. Check your cloud name and unsigned preset.");
+  return result.secure_url;
+}
+$("publishBtn").onclick=async()=>{
+  clearStatus("createStatus");
+  const caption=$("caption").value.trim(),file=$("mediaFile").files[0];
+  if(!caption&&!file){status("createStatus","Write a message or choose a photo/video before publishing.","error");return;}
+  if(file&&!/^(image|video)\//.test(file.type)){status("createStatus","Please choose an image or video file.","error");return;}
+  if(file&&file.size>100*1024*1024){status("createStatus","That file is larger than 100 MB. Choose a smaller file.","error");return;}
+  const btn=$("publishBtn");btn.disabled=true;btn.textContent="Publishing…";
+  try{
+    let url="",type="";
+    if(file){
+      $("uploadProgress").classList.remove("hidden");$("progressBar").style.width="35%";
+      url=await uploadToCloudinary(file);type=file.type.startsWith("video/")?"video":"image";
+      $("progressBar").style.width="75%";
+    }
+    await addDoc(collection(db,"posts"),{
+      uid:currentUser.uid,author:currentUser.displayName||currentUser.email||"Mashia user",
+      handle:currentUser.email||"",caption,url,type,likes:[],comments:[],createdAt:serverTimestamp()
+    });
+    $("caption").value="";$("mediaFile").value="";$("progressBar").style.width="100%";
+    status("createStatus","Your post has been published!","ok");
+    setTimeout(()=>{$("uploadProgress").classList.add("hidden");$("progressBar").style.width="0";},700);
+    showView("feed");
+  }catch(e){status("createStatus","Could not publish post: "+friendlyError(e),"error");}
+  finally{btn.disabled=false;btn.textContent="Publish post";}
+};
+</script>
+</body>
+</html>
