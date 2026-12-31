@@ -1,0 +1,28 @@
+Mashia Social — Reels and Firestore Rules Update
+
+REELS
+- Dedicated Reels tab using video posts from the existing posts collection.
+- Full-height portrait viewing area with vertical swipe/scroll snapping.
+- Left-side vertical action rail with creator avatar, follow/unfollow, like, comments and share.
+- Visible Reel autoplay; off-screen Reels pause.
+- Video content uses a fit-to-frame layout to avoid stretching.
+
+NAVIGATION AND SETTINGS
+- Bottom navigation: Feed, Reels, centred Create (+), People and Profile.
+- Profile settings entry point and logout, mute and block controls in Settings.
+
+FIRESTORE RULES
+- Updated rules to match the app's current posts, likes, comments, following, notifications, stats and friendRequests collections.
+- Post creation is restricted to the signed-in owner; post deletion is owner-only.
+- Post updates are limited to likes and comments.
+- Following records can only be managed under the signed-in user's own following subcollection; self-follow is denied.
+- Notification creation is limited to signed-in senders creating follow/friend-request notices for another account; recipients alone can read/manage their notices.
+- Friend requests can be created by the sender and accepted/declined by the recipient.
+- Unmatched paths are denied by default.
+
+STORAGE
+- Cloudinary upload integration is unchanged. No Firebase Storage or Cloudinary configuration changes were made.
+
+DEPLOYMENT NOTE
+- Publish firestore.rules in Firebase Console > Firestore Database > Rules before testing follow, notification, friend-request, post, like and comment actions.
+- The ZIP itself does not publish rules to Firebase or deploy the website.

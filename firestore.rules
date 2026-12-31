@@ -1,0 +1,110 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isSelf(uid) {
+      return signedIn() && request.auth.uid == uid;
+    }
+
+    function validPost() {
+      return request.resource.data.uid == request.auth.uid
+        && request.resource.data.author is string
+        && request.resource.data.handle is string
+        && request.resource.data.caption is string
+        && request.resource.data.url is string
+        && request.resource.data.type in ['', 'image', 'video']
+        && request.resource.data.likes is list
+        && request.resource.data.comments is list
+        && request.resource.data.likes.size() <= 100000
+        && request.resource.data.comments.size() <= 500
+        && request.resource.data.createdAt is timestamp;
+    }
+
+    match /posts/{postId} {
+      // Signed-in members can view feed posts and video Reels.
+      allow read: if signedIn();
+
+      // A member can publish only a post owned by their own account.
+      allow create: if signedIn() && validPost();
+
+      // Keep edits limited to likes and comments; protect the post owner,
+      // media URL, caption and post type from being overwritten by others.
+      allow update: if signedIn()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['likes', 'comments'])
+        && request.resource.data.likes is list
+        && request.resource.data.comments is list
+        && request.resource.data.likes.size() <= 100000
+        && request.resource.data.comments.size() <= 500;
+
+      allow delete: if signedIn() && resource.data.uid == request.auth.uid;
+    }
+
+    match /users/{uid} {
+      allow read: if signedIn();
+      allow create, update, delete: if isSelf(uid);
+
+      // Following records live under the follower's own account.
+      match /following/{targetUid} {
+        allow read: if isSelf(uid);
+        allow create: if isSelf(uid)
+          && targetUid != request.auth.uid
+          && request.resource.data.keys().hasOnly(['uid', 'createdAt'])
+          && request.resource.data.uid == targetUid
+          && request.resource.data.createdAt is timestamp;
+        allow delete: if isSelf(uid);
+        allow update: if false;
+      }
+
+      // Only the account owner can read or manage their notifications.
+      // Other signed-in users may create only their own follow/friend-request notice.
+      match /notifications/{notificationId} {
+        allow read, update, delete: if isSelf(uid);
+        allow create: if signedIn()
+          && uid != request.auth.uid
+          && request.resource.data.fromUid == request.auth.uid
+          && request.resource.data.type in ['follow', 'friend_request']
+          && request.resource.data.fromName is string
+          && request.resource.data.read == false
+          && request.resource.data.createdAt is timestamp;
+      }
+
+      // Profile counters can only be changed by the account owner.
+      match /stats/{statId} {
+        allow read: if signedIn();
+        allow create, update, delete: if isSelf(uid);
+      }
+    }
+
+    match /friendRequests/{requestId} {
+      allow read: if signedIn()
+        && (resource.data.fromUid == request.auth.uid
+          || resource.data.toUid == request.auth.uid);
+
+      allow create: if signedIn()
+        && request.resource.data.fromUid == request.auth.uid
+        && request.resource.data.toUid is string
+        && request.resource.data.toUid != request.auth.uid
+        && request.resource.data.fromName is string
+        && request.resource.data.fromEmail is string
+        && request.resource.data.status == 'pending'
+        && request.resource.data.createdAt is timestamp;
+
+      // Only the recipient can accept or decline a pending request.
+      allow update: if signedIn()
+        && resource.data.toUid == request.auth.uid
+        && resource.data.status == 'pending'
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'acceptedAt'])
+        && request.resource.data.status in ['accepted', 'declined'];
+
+      allow delete: if signedIn() && resource.data.fromUid == request.auth.uid;
+    }
+
+    // Deny all collections/documents not explicitly covered above.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
