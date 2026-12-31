@@ -1,0 +1,420 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#09090d">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icon-192.svg" type="image/svg+xml">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Mashia Social">
+  <meta name="description" content="Mashia Social — share text, photos and videos.">
+  <title>Mashia Social</title>
+  <style>
+    :root{--bg:#09090d;--panel:#14141c;--panel2:#1c1c27;--line:#292936;--text:#f7f7fb;--muted:#a5a5b5;--pink:#ff3f83;--purple:#8b5cf6;--good:#38d996;--danger:#ff647c}
+    *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+    button,input,textarea{font:inherit}button{cursor:pointer;border:0;color:white;background:linear-gradient(110deg,var(--pink),var(--purple));padding:11px 16px;border-radius:12px;font-weight:700}
+    button:disabled{opacity:.55;cursor:not-allowed}.ghost{background:var(--panel2);border:1px solid var(--line)}.danger{background:#47202b}
+    .top{position:sticky;top:0;z-index:5;background:#09090deF;backdrop-filter:blur(16px);border-bottom:1px solid var(--line);padding:13px max(16px,calc((100% - 680px)/2));display:flex;align-items:center;justify-content:space-between}
+    .brand{font-weight:900;font-size:21px;letter-spacing:-.7px}.brand span{color:var(--pink)}main{max-width:680px;margin:auto;padding:18px 14px 100px}
+    .panel,.post,.auth{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px;margin:0 0 15px}
+    .muted{color:var(--muted)}.small{font-size:12px}.hidden{display:none!important}
+    input,textarea{width:100%;background:#0e0e15;border:1px solid var(--line);border-radius:12px;color:white;padding:13px;outline:none}
+    textarea{resize:vertical;min-height:100px}input:focus,textarea:focus{border-color:var(--purple)}
+    .field{margin:10px 0}.row{display:flex;gap:9px;align-items:center;flex-wrap:wrap}.between{justify-content:space-between}
+    .tabs{display:flex;gap:8px;margin-bottom:15px}.tabs button{flex:1}.tabs .active{outline:2px solid #ff8db6}
+    .post-head{display:flex;align-items:center;gap:10px;margin-bottom:12px}.avatar{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,var(--pink),var(--purple));font-weight:900}
+    .post-media{width:100%;max-height:520px;object-fit:contain;background:#050508;border-radius:13px;margin-top:10px}
+    .post-actions{display:flex;gap:10px;margin-top:12px}.post-actions button{background:var(--panel2);border:1px solid var(--line);padding:8px 12px}.post-actions button.liked{border-color:var(--pink);color:#ff8db6}.camera-actions{display:flex;gap:8px;flex-wrap:wrap}.camera-actions button{flex:1;min-width:120px}.capture-input{display:none}
+    .comment{border-top:1px solid var(--line);padding:9px 0}.status{padding:10px 12px;border-radius:10px;background:var(--panel2);margin:10px 0;color:var(--muted);white-space:pre-wrap}
+    .status.error{color:#ff9aa9}.status.ok{color:#85f0c4}.bottom{position:fixed;bottom:0;left:0;right:0;background:#101017f2;backdrop-filter:blur(16px);border-top:1px solid var(--line);display:flex;justify-content:center;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));z-index:6}
+    .bottom button{background:transparent;color:var(--muted);padding:8px 13px}.bottom button.active{color:white;background:var(--panel2)}
+    .bottom button.nav-create{width:54px;height:54px;min-width:54px;border-radius:50%;padding:0;background:linear-gradient(135deg,var(--pink),var(--purple));color:white;font-size:30px;line-height:1;transform:translateY(-17px);box-shadow:0 5px 22px #8b5cf666}
+    .bottom{align-items:center;gap:clamp(2px,2vw,16px);padding-top:7px}.bottom button{flex:1;max-width:92px;font-size:12px;white-space:nowrap}
+    .creator-link{display:flex;align-items:center;gap:10px;min-width:0;cursor:pointer}.creator-link .avatar{flex:0 0 38px}.creator-link strong{display:block}.follow-small{padding:7px 11px!important;font-size:12px}.reels-list{height:calc(100dvh - 145px);overflow-y:auto;scroll-snap-type:y mandatory}.reel{height:calc(100dvh - 145px);min-height:420px;position:relative;scroll-snap-align:start;background:#050508;border-radius:16px;overflow:hidden;margin-bottom:12px}.reel video{width:100%;height:100%;object-fit:contain;background:#050508}.reel-info{position:absolute;left:14px;right:14px;bottom:16px;padding:14px;background:linear-gradient(transparent,#000b);text-shadow:0 1px 3px #000}.profile-viewer-head{display:flex;gap:12px;align-items:center}.profile-viewer-head img{width:68px;height:68px;border-radius:50%;object-fit:cover}.post-owner-actions{margin-left:auto}.post-owner-actions button{padding:7px 10px;font-size:12px}
+    .empty{text-align:center;padding:35px 15px;color:var(--muted)}.filehint{font-size:12px;color:var(--muted);margin-top:6px}
+    .progress{height:6px;background:#292936;border-radius:8px;overflow:hidden;margin-top:10px}.progress>div{height:100%;width:0;background:linear-gradient(90deg,var(--pink),var(--purple))}
+    .startup{position:fixed;inset:0;z-index:30;background:radial-gradient(circle at 50% 45%,#35203d,#09090d 62%);display:grid;place-items:center;transition:opacity .45s ease,visibility .45s ease}
+    .startup.done{opacity:0;visibility:hidden}.startup-logo{font-size:34px;font-weight:950;letter-spacing:-1.4px;animation:logoPop 1.5s ease both;text-align:center}.startup-logo span{color:var(--pink)}.startup-dot{width:54px;height:4px;border-radius:9px;margin:16px auto;background:linear-gradient(90deg,var(--pink),var(--purple));animation:loadPulse 1s ease-in-out infinite alternate}
+    @keyframes logoPop{0%{opacity:0;transform:scale(.75)}65%{opacity:1;transform:scale(1.06)}100%{transform:scale(1)}}@keyframes loadPulse{from{transform:scaleX(.45);opacity:.5}to{transform:scaleX(1);opacity:1}}
+    .profile-avatar{width:76px;height:76px;border-radius:50%;object-fit:cover;background:linear-gradient(135deg,var(--pink),var(--purple));display:grid;place-items:center;font-size:28px;font-weight:900}
+    .profile-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}.profile-grid img,.profile-grid video{width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px;background:#222}
+    .modal{position:fixed;inset:0;z-index:20;background:#000b;display:grid;place-items:end center;padding:12px}.modal-card{width:min(680px,100%);max-height:82vh;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px}
+    .modal-card textarea{min-height:70px}.mini-stat{background:var(--panel2);border-radius:12px;padding:10px;text-align:center;flex:1}.mini-stat strong{display:block;font-size:18px}
+    .person{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+    .startup, .modal.hidden{display:none}
+    @media(min-width:700px){main{padding-top:24px}.bottom{max-width:680px;margin:auto;border:1px solid var(--line);border-bottom:0;border-radius:16px 16px 0 0}}
+  </style>
+</head>
+<body>
+<div id="startup" class="startup"><div><div class="startup-logo">Mashia <span>Social</span></div><div class="startup-dot"></div></div></div>
+<header class="top"><div class="brand">Mashia <span>Social</span></div><div id="userLabel" class="muted small">Not signed in</div></header>
+<main>
+  <section id="authScreen" class="auth">
+    <h2 id="authTitle">Welcome to Mashia Social</h2>
+    <p class="muted">Sign in or create an account to share with everyone.</p>
+    <div class="field"><input id="email" type="email" autocomplete="email" placeholder="Email address"></div>
+    <div class="field"><input id="password" type="password" autocomplete="current-password" placeholder="Password (at least 6 characters)"></div>
+    <div class="row"><button id="loginBtn">Log in</button><button id="signupBtn" class="ghost">Create account</button></div>
+    <p><button id="resetBtn" class="ghost">Forgot password?</button></p>
+    <div id="authStatus" class="status hidden"></div>
+  </section>
+
+  <section id="appScreen" class="hidden">
+    
+    <section id="feedView">
+      <div id="feedStatus" class="status hidden"></div>
+      <div id="feed"><div class="empty">Loading posts…</div></div>
+    </section>
+    <section id="reelsView" class="hidden"><h2>Reels</h2><div id="reelsFeed" class="reels-list"><div class="empty">Videos you share will appear here.</div></div></section>
+    <section id="createView" class="panel hidden">
+      <h2>Create a post</h2>
+      <p class="muted">Write something, upload a photo, upload a video, or combine text with media.</p>
+      <div class="field"><textarea id="caption" maxlength="5000" placeholder="What's happening? (Optional when you add a photo or video)"></textarea></div>
+      <div class="field"><strong>Add media</strong>
+        <div class="camera-actions" style="margin-top:8px">
+          <button id="takePhotoBtn" type="button" class="ghost">📷 Take photo</button>
+          <button id="recordVideoBtn" type="button" class="ghost">🎥 Record video</button>
+          <button id="chooseMediaBtn" type="button" class="ghost">▧ Choose from gallery</button>
+        </div>
+        <input id="photoCapture" class="capture-input" type="file" accept="image/*" capture="environment">
+        <input id="videoCapture" class="capture-input" type="file" accept="video/*" capture="environment">
+        <input id="mediaFile" class="capture-input" type="file" accept="image/*,video/*">
+        <div id="selectedMediaName" class="filehint">Take a new photo or video, or choose one from your gallery. Text-only posts are also supported. Maximum file size: 100 MB.</div>
+      </div>
+      <div id="uploadProgress" class="progress hidden"><div id="progressBar"></div></div>
+      <button id="publishBtn" style="width:100%">Publish post</button>
+      <div id="createStatus" class="status hidden"></div>
+    </section>
+    <section id="profileView" class="panel hidden">
+      <div class="row">
+        <img id="myAvatar" class="profile-avatar" alt="Your profile picture" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='76' height='76'%3E%3Crect width='100%25' height='100%25' fill='%238b5cf6'/%3E%3C/svg%3E">
+        <div style="flex:1"><h2 id="myName" style="margin:0">Your profile</h2><p id="profileEmail" class="muted small"></p><p id="myBio" class="muted small">Add a short bio.</p></div>
+      </div>
+      <div class="row" style="margin:14px 0"><div class="mini-stat"><strong id="myPostCount">0</strong><span class="small muted">Posts</span></div><div class="mini-stat"><strong id="myFollowerCount">0</strong><span class="small muted">Followers</span></div><div class="mini-stat"><strong id="myFollowingCount">0</strong><span class="small muted">Following</span></div></div>
+      <div class="row"><button id="editProfileBtn" class="ghost">Edit profile</button><button id="settingsBtn" class="ghost">Settings</button><button id="notificationsBtn" class="ghost">Notifications</button></div>
+      <h3>Post history</h3><div id="profileHistory" class="profile-grid"></div>
+      <div style="margin-top:16px"><button id="logoutBtn" class="ghost">Log out</button></div>
+    </section>
+    <section id="peopleView" class="panel hidden">
+      <h2>Find people</h2><p class="muted small">Search using the username of another Mashia Social account.</p>
+      <div class="field"><input id="personEmail" type="text" placeholder="Enter username"></div><button id="findPersonBtn">Find account</button><div id="peopleResult"></div>
+      <h3>Friend requests</h3><div id="friendRequests"><p class="muted small">No requests loaded.</p></div>
+    </section>
+    <section id="settingsView" class="panel hidden">
+      <h2>Settings & privacy</h2>
+      <p class="muted small">Manage your profile and the accounts you have muted or blocked.</p>
+      <div class="field"><label>Muted accounts (enter exact email)</label><input id="muteEmail" type="email" placeholder="Email to mute"></div><button id="muteBtn" class="ghost">Mute account</button>
+      <div class="field"><label>Blocked accounts (enter exact email)</label><input id="blockEmail" type="email" placeholder="Email to block"></div><button id="blockBtn" class="danger">Block account</button>
+      <p class="muted small">Blocking and muting are stored in your account preferences. Blocking also hides that person's posts from your feed on this device/app.</p>
+      <button id="backProfileBtn" class="ghost">Back to profile</button>
+    </section>
+    <section id="notificationsView" class="panel hidden"><h2>Notifications</h2><div id="notificationList" class="muted">No notifications yet.</div><button id="backNotificationsBtn" class="ghost">Back to profile</button></section>
+  </section>
+</main>
+<nav id="bottomNav" class="bottom hidden"><button id="navFeed" class="active">⌂ Feed</button><button id="navReels">▣ Reels</button><button id="navCreate" class="nav-create" aria-label="Create post">＋</button><button id="navPeople">♧ People</button><button id="navProfile">☻ Profile</button></nav>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, onAuthStateChanged, createUserWithEmailAndPassword, signInWithEmailAndPassword, sendPasswordResetEmail, signOut, updateProfile } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getFirestore, collection, addDoc, onSnapshot, query, orderBy, doc, updateDoc, arrayUnion, arrayRemove, serverTimestamp, setDoc, getDoc, getDocs, deleteDoc, where, limit } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyAAwx-DlYqNGUGHavtj85KNWukB3pqs7R8",
+  authDomain: "mashia-social-v1.firebaseapp.com",
+  projectId: "mashia-social-v1",
+  storageBucket: "mashia-social-v1.firebasestorage.app",
+  messagingSenderId: "461766620362",
+  appId: "1:461766620362:web:2bd7327f48edc0ad2c7033",
+  measurementId: "G-LT652N24ZQ"
+};
+
+// Check these two values in your Cloudinary dashboard before publishing.
+const CLOUDINARY_CLOUD_NAME = "x70fpy9e";
+const CLOUDINARY_UPLOAD_PRESET = "Mashia_social";
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+const $ = id => document.getElementById(id);
+let currentUser = null;
+let unsubscribePosts = null;
+let postsCache = [];
+
+function status(id, message, kind="") {
+  const el=$(id); el.textContent=message; el.className="status"+(kind?" "+kind:"");
+  el.classList.remove("hidden");
+}
+function clearStatus(id){$(id).classList.add("hidden");}
+function escapeHTML(value=""){return String(value).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function showView(view){
+  ["feedView","reelsView","createView","profileView","peopleView","settingsView","notificationsView"].forEach(id=>$(id).classList.toggle("hidden",id!==view+"View"));
+  ["navFeed","navReels","navCreate","navPeople","navProfile"].forEach((id,i)=>$(id).classList.toggle("active",["feed","reels","create","people","profile"][i]===view));
+}
+$("navFeed").onclick=()=>showView("feed");
+$("navReels").onclick=()=>{showView("reels");renderReels();};
+$("navCreate").onclick=()=>showView("create");
+$("navProfile").onclick=()=>{showView("profile");renderMyProfile();};
+$("navPeople").onclick=()=>{showView("people");loadFriendRequests();};
+$("settingsBtn").onclick=()=>showView("settings");
+$("backProfileBtn").onclick=()=>showView("profile");
+$("notificationsBtn").onclick=()=>{showView("notifications");loadNotifications();};
+$("backNotificationsBtn").onclick=()=>showView("profile");
+$("editProfileBtn").onclick=()=>openProfileEditor();
+
+$("signupBtn").onclick=async()=>{
+  clearStatus("authStatus");
+  try{
+    const email=$("email").value.trim(), password=$("password").value;
+    if(!email||password.length<6) throw new Error("Enter a valid email and a password with at least 6 characters.");
+    const cred=await createUserWithEmailAndPassword(auth,email,password);
+    const username=email.split("@")[0].replace(/[^a-z0-9_]/gi,"").toLowerCase();
+    await updateProfile(cred.user,{displayName:username});
+    await setDoc(doc(db,"users",cred.user.uid),{uid:cred.user.uid,email,username,displayName:username,bio:"",avatarUrl:"",createdAt:serverTimestamp()},{merge:true});
+  }catch(e){status("authStatus",friendlyError(e),"error");}
+};
+$("loginBtn").onclick=async()=>{
+  clearStatus("authStatus");
+  try{await signInWithEmailAndPassword(auth,$("email").value.trim(),$("password").value);}
+  catch(e){status("authStatus",friendlyError(e),"error");}
+};
+$("resetBtn").onclick=async()=>{
+  try{const email=$("email").value.trim();if(!email)throw new Error("Enter your email address first.");await sendPasswordResetEmail(auth,email);status("authStatus","Password reset email sent. Check your inbox.","ok");}
+  catch(e){status("authStatus",friendlyError(e),"error");}
+};
+$("logoutBtn").onclick=()=>signOut(auth);
+function friendlyError(e){
+  const code=e?.code||"";
+  if(code.includes("permission-denied"))return "You do not have permission to complete that action. Please try again.";
+  if(code.includes("storage/unauthorized"))return "Upload was not authorized. Check your Cloudinary upload preset.";
+  if(code.includes("email-already-in-use"))return "That email already has an account. Please log in.";
+  if(code.includes("invalid-credential"))return "Email or password is incorrect.";
+  return "Something went wrong. Please try again.";
+}
+
+onAuthStateChanged(auth,user=>{
+  currentUser=user;
+  $("authScreen").classList.toggle("hidden",!!user);
+  $("appScreen").classList.toggle("hidden",!user);
+  $("bottomNav").classList.toggle("hidden",!user);
+  $("userLabel").textContent=user?(user.displayName||"Mashia user"):"Not signed in";
+  if(user){
+    $("profileEmail").textContent="";
+    ensureUserProfile().then(renderMyProfile).catch(e=>console.warn(e));
+    showView("feed"); listenForPosts();
+  }else{
+    if(unsubscribePosts){unsubscribePosts();unsubscribePosts=null;}
+    $("feed").innerHTML='<div class="empty">Sign in to see posts.</div>';
+  }
+});
+
+function listenForPosts(){
+  if(unsubscribePosts)unsubscribePosts();
+  const q=query(collection(db,"posts"),orderBy("createdAt","desc"));
+  unsubscribePosts=onSnapshot(q,snapshot=>{
+    postsCache=snapshot.docs.map(d=>({id:d.id,...d.data()}));
+    renderFeed(); renderReels(); renderMyProfile();
+    clearStatus("feedStatus");
+  },err=>status("feedStatus","Could not load posts: "+friendlyError(err),"error"));
+}
+function renderFeed(){
+  if(!postsCache.length){$("feed").innerHTML='<div class="empty">No posts yet. Be the first to share something!</div>';return;}
+  const hiddenUsers = readLocalSet("blocked");
+  const mutedUsers = readLocalSet("muted");
+  const visiblePosts = postsCache.filter(p=>!hiddenUsers.has(p.uid) && !hiddenUsers.has(String(p.handle||"").toLowerCase()) && !mutedUsers.has(String(p.handle||"").toLowerCase()));
+  if(!visiblePosts.length){$("feed").innerHTML='<div class="empty">No posts to show. Try discovering people or reviewing your blocked list.</div>';return;}
+  $("feed").innerHTML=visiblePosts.map(p=>{
+    const name=escapeHTML(p.author||"Mashia user"), rawHandle=String(p.username||p.handle||"").replace(/^@/,""), handle=escapeHTML(rawHandle.includes("@")?(p.author||"user").toLowerCase().replace(/[^a-z0-9_]/g,""):rawHandle);
+    const own=p.uid===currentUser.uid;
+    const caption=p.caption?`<p style="white-space:pre-wrap;overflow-wrap:anywhere">${escapeHTML(p.caption)}</p>`:"";
+    let media="";
+    if(p.url&&p.type==="video")media=`<video class="post-media" src="${escapeHTML(p.url)}" controls playsinline preload="metadata"></video>`;
+    else if(p.url&&p.type==="image")media=`<img class="post-media" src="${escapeHTML(p.url)}" alt="Post image" loading="lazy">`;
+    const likes=Array.isArray(p.likes)?p.likes:[];
+    const comments=Array.isArray(p.comments)?p.comments:[];
+    const liked=!!currentUser&&likes.includes(currentUser.uid);
+    return `<article class="post" data-id="${escapeHTML(p.id)}">
+      <div class="post-head"><div class="creator-link" data-profile="${escapeHTML(p.uid)}"><div class="avatar">${escapeHTML(name.slice(0,1).toUpperCase())}</div><div><strong>${name}</strong><div class="muted small">@${handle}</div></div></div><div class="post-owner-actions">${own?`<button class="ghost" data-delete="${escapeHTML(p.id)}">Delete</button>`:`<button class="ghost follow-small" data-follow="${escapeHTML(p.uid)}">Follow</button>`}</div></div>
+      ${caption}${media}
+      <div class="post-actions"><button class="${liked?"liked":""}" data-like="${escapeHTML(p.id)}">${liked?"♥ Liked":"♡ Like"} (${likes.length})</button><button data-comment="${escapeHTML(p.id)}">Comment (${comments.length})</button></div>
+      <div class="comments">${comments.slice(-5).map(c=>`<div class="comment"><strong>${escapeHTML(c.author||"User")}</strong> ${escapeHTML(c.text||"")}</div>`).join("")}</div>
+    </article>`;
+  }).join("");
+  $("feed").querySelectorAll("[data-like]").forEach(b=>b.onclick=()=>likePost(b.dataset.like));
+  $("feed").querySelectorAll("[data-comment]").forEach(b=>b.onclick=()=>commentPost(b.dataset.comment));
+  $("feed").querySelectorAll("[data-profile]").forEach(b=>b.onclick=()=>openCreatorProfile(b.dataset.profile));
+  $("feed").querySelectorAll("[data-follow]").forEach(async b=>{const following=await isFollowing(b.dataset.follow);b.textContent=following?"Following":"Follow";b.onclick=()=>toggleFollow(b.dataset.follow,b);});
+  $("feed").querySelectorAll("[data-delete]").forEach(b=>b.onclick=()=>deleteOwnPost(b.dataset.delete));
+}
+async function isFollowing(uid){if(!currentUser||uid===currentUser.uid)return false;return (await getDoc(doc(db,"users",currentUser.uid,"following",uid))).exists();}
+async function deleteOwnPost(id){
+  const post=postsCache.find(p=>p.id===id);if(!post||post.uid!==currentUser.uid)return alert("You can only delete your own posts.");
+  if(!confirm("Delete this post? This cannot be undone."))return;
+  try{await deleteDoc(doc(db,"posts",id));}catch(e){alert("Could not delete post: "+friendlyError(e));}
+}
+function renderReels(){
+  const videos=postsCache.filter(p=>p.type==="video"&&p.url&&!readLocalSet("blocked").has(p.uid)&&!readLocalSet("muted").has(String(p.username||p.handle||"").toLowerCase()));
+  $("reelsFeed").innerHTML=videos.length?videos.map(p=>`<article class="reel"><video src="${escapeHTML(p.url)}" controls playsinline loop preload="metadata"></video><div class="reel-info"><strong data-profile="${escapeHTML(p.uid)}">${escapeHTML(p.author||"Mashia user")} · @${escapeHTML((p.username||p.handle||"user").includes("@")?(p.author||"user").toLowerCase().replace(/[^a-z0-9_]/g,""):(p.username||p.handle||"user"))}</strong><div>${escapeHTML(p.caption||"")}</div><div class="post-actions"><button data-like="${escapeHTML(p.id)}">♡ Like (${(p.likes||[]).length})</button><button data-comment="${escapeHTML(p.id)}">Comment (${(p.comments||[]).length})</button>${p.uid===currentUser.uid?`<button data-delete="${escapeHTML(p.id)}">Delete</button>`:""}</div></div></article>`).join(""):'<div class="empty">No videos yet. Publish a video and it will appear here automatically.</div>';
+  $("reelsFeed").querySelectorAll("[data-like]").forEach(b=>b.onclick=()=>likePost(b.dataset.like));
+  $("reelsFeed").querySelectorAll("[data-comment]").forEach(b=>b.onclick=()=>commentPost(b.dataset.comment));
+  $("reelsFeed").querySelectorAll("[data-delete]").forEach(b=>b.onclick=()=>deleteOwnPost(b.dataset.delete));
+  $("reelsFeed").querySelectorAll("[data-profile]").forEach(b=>b.onclick=()=>openCreatorProfile(b.dataset.profile));
+}
+async function openCreatorProfile(uid){
+  if(!uid)return;const snap=await getDoc(doc(db,"users",uid));const u=snap.exists()?snap.data():{};const posts=postsCache.filter(p=>p.uid===uid);
+  const following=await isFollowing(uid);const followerSnap=await getDocs(collection(db,"users",uid,"followers"));const followingSnap=await getDocs(collection(db,"users",uid,"following"));
+  const modal=document.createElement("div");modal.className="modal";modal.innerHTML=`<div class="modal-card"><div class="row between"><h3>Profile</h3><button class="ghost" id="closeCreator">Close</button></div><div class="profile-viewer-head"><img src="${escapeHTML(u.avatarUrl||"")}" alt="Profile picture"><div><strong>${escapeHTML(u.displayName||u.username||"Mashia user")}</strong><div class="muted small">@${escapeHTML(u.username||u.displayName||"user")}</div><p class="muted small">${escapeHTML(u.bio||"")}</p></div></div><div class="row" style="margin:14px 0"><div class="mini-stat"><strong>${posts.length}</strong><span class="small muted">Posts</span></div><div class="mini-stat"><strong>${followerSnap.size}</strong><span class="small muted">Followers</span></div><div class="mini-stat"><strong>${followingSnap.size}</strong><span class="small muted">Following</span></div></div><button id="creatorFollow" ${uid===currentUser.uid?"disabled":""}>${following?"Following":"Follow"}</button><h3>Posts</h3><div class="profile-grid">${posts.map(p=>p.url?(p.type==="video"?`<video src="${escapeHTML(p.url)}" muted controls></video>`:`<img src="${escapeHTML(p.url)}" alt="Post">`):`<div style="aspect-ratio:1;background:var(--panel2);padding:8px;font-size:11px">${escapeHTML((p.caption||"Text post").slice(0,80))}</div>`).join("")||"<p class=muted>No posts yet.</p>"}</div></div>`;
+  document.body.appendChild(modal);$("closeCreator").onclick=()=>modal.remove();$("creatorFollow").onclick=async()=>{await toggleFollow(uid,$("creatorFollow"));};
+}
+
+async function likePost(id){
+  try{
+    const post=postsCache.find(p=>p.id===id);if(!post||!currentUser)return;
+    const likes=Array.isArray(post.likes)?post.likes:[];
+    await updateDoc(doc(db,"posts",id),{likes:likes.includes(currentUser.uid)?arrayRemove(currentUser.uid):arrayUnion(currentUser.uid)});
+  }catch(e){status("feedStatus","Couldn't update your like. Please try again.","error");}
+}
+async function commentPost(id){
+  const post=postsCache.find(p=>p.id===id); if(!post)return;
+  const prior=document.getElementById("commentModal"); if(prior)prior.remove();
+  const modal=document.createElement("div"); modal.id="commentModal"; modal.className="modal";
+  modal.innerHTML=`<div class="modal-card"><div class="row between"><h3>Comments</h3><button class="ghost" id="closeComments">Close</button></div><div id="modalComments">${(post.comments||[]).map(c=>`<div class="comment"><strong>${escapeHTML(c.author||"User")}</strong><div>${escapeHTML(c.text||"")}</div></div>`).join("")||'<p class="muted">Be the first to comment.</p>'}</div><textarea id="newComment" placeholder="Write a comment..."></textarea><button id="sendComment" style="width:100%;margin-top:8px">Post comment</button></div>`;
+  document.body.appendChild(modal); $("closeComments").onclick=()=>modal.remove();
+  $("sendComment").onclick=async()=>{const text=$("newComment").value.trim();if(!text)return;try{await updateDoc(doc(db,"posts",id),{comments:arrayUnion({uid:currentUser.uid,author:currentUser.displayName||currentUser.email,text,createdAt:Date.now()})});modal.remove();}catch(e){alert("Could not add comment: "+friendlyError(e));}};
+}
+
+async function uploadToCloudinary(file){
+  if(CLOUDINARY_CLOUD_NAME==="YOUR_CLOUD_NAME"||CLOUDINARY_UPLOAD_PRESET==="YOUR_UNSIGNED_UPLOAD_PRESET")throw new Error("Add your Cloudinary cloud name and unsigned upload preset in index.html.");
+  const endpoint=`https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/${file.type.startsWith("video/")?"video":"image"}/upload`;
+  const data=new FormData();data.append("file",file);data.append("upload_preset",CLOUDINARY_UPLOAD_PRESET);data.append("folder",`mashia-social/${currentUser.uid}/posts`);
+  const response=await fetch(endpoint,{method:"POST",body:data});
+  const result=await response.json();
+  if(!response.ok)throw new Error(result?.error?.message||"Cloudinary upload failed. Check your cloud name and unsigned preset.");
+  return result.secure_url;
+}
+let selectedMediaFile=null;
+function chooseMedia(file){
+  selectedMediaFile=file||null;
+  $("selectedMediaName").textContent=selectedMediaFile?`Selected: ${selectedMediaFile.name}`:"No media selected. You can publish a text-only post.";
+}
+$("takePhotoBtn").onclick=()=>$("photoCapture").click();
+$("recordVideoBtn").onclick=()=>$("videoCapture").click();
+$("chooseMediaBtn").onclick=()=>$("mediaFile").click();
+["photoCapture","videoCapture","mediaFile"].forEach(id=>$(id).addEventListener("change",e=>{
+  const file=e.target.files?.[0];if(file)chooseMedia(file);
+}));
+
+$("publishBtn").onclick=async()=>{
+  clearStatus("createStatus");
+  const caption=$("caption").value.trim(),file=selectedMediaFile;
+  if(!caption&&!file){status("createStatus","Write a message or choose a photo/video before publishing.","error");return;}
+  if(file&&!/^(image|video)\//.test(file.type)){status("createStatus","Please choose an image or video file.","error");return;}
+  if(file&&file.size>100*1024*1024){status("createStatus","That file is larger than 100 MB. Choose a smaller file.","error");return;}
+  const btn=$("publishBtn");btn.disabled=true;btn.textContent="Publishing…";
+  try{
+    let url="",type="";
+    if(file){
+      $("uploadProgress").classList.remove("hidden");$("progressBar").style.width="35%";
+      url=await uploadToCloudinary(file);type=file.type.startsWith("video/")?"video":"image";
+      $("progressBar").style.width="75%";
+    }
+    await addDoc(collection(db,"posts"),{
+      uid:currentUser.uid,author:currentUser.displayName||"Mashia user",
+      handle:(currentUser.displayName||"user").toLowerCase(),username:(currentUser.displayName||"user").toLowerCase(),caption,url,type,likes:[],comments:[],createdAt:serverTimestamp()
+    });
+    $("caption").value="";["mediaFile","photoCapture","videoCapture"].forEach(id=>$(id).value="");chooseMedia(null);$("progressBar").style.width="100%";
+    status("createStatus","Your post has been published!","ok");
+    setTimeout(()=>{$("uploadProgress").classList.add("hidden");$("progressBar").style.width="0";},700);
+    showView("feed");
+  }catch(e){status("createStatus","Could not publish post: "+friendlyError(e),"error");}
+  finally{btn.disabled=false;btn.textContent="Publish post";}
+};
+
+// Mashia Social profile, discovery, social actions and privacy features.
+const localKey = kind => `mashia_${kind}_${currentUser?.uid||"guest"}`;
+function readLocalSet(kind){try{return new Set(JSON.parse(localStorage.getItem(localKey(kind))||"[]"));}catch{return new Set();}}
+function saveLocalSet(kind,set){localStorage.setItem(localKey(kind),JSON.stringify([...set]));}
+async function ensureUserProfile(){
+  const ref=doc(db,"users",currentUser.uid), snap=await getDoc(ref);
+  if(!snap.exists()) await setDoc(ref,{uid:currentUser.uid,email:currentUser.email||"",displayName:currentUser.displayName||"Mashia user",username:(currentUser.displayName||"user").toLowerCase().replace(/[^a-z0-9_]/g,""),bio:"",avatarUrl:"",createdAt:serverTimestamp()});
+  else if(!snap.data().username) await updateDoc(ref,{username:(snap.data().displayName||currentUser.displayName||"user").toLowerCase().replace(/[^a-z0-9_]/g,"")});
+}
+async function renderMyProfile(){
+  if(!currentUser)return;
+  try{
+    const snap=await getDoc(doc(db,"users",currentUser.uid)), u=snap.exists()?snap.data():{};
+    $("myName").textContent=u.displayName||currentUser.displayName||"Your profile";
+    $("myBio").textContent=u.bio||"Add a short bio.";
+    $("myAvatar").src=u.avatarUrl||"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='76' height='76'%3E%3Crect width='100%25' height='100%25' fill='%238b5cf6'/%3E%3C/svg%3E";
+    $("myPostCount").textContent=postsCache.filter(p=>p.uid===currentUser.uid).length;
+    const followers=await getDocs(collection(db,"users",currentUser.uid,"followers"));
+    const following=await getDocs(collection(db,"users",currentUser.uid,"following"));
+    $("myFollowerCount").textContent=followers.size;
+    $("myFollowingCount").textContent=following.size;
+    $("profileHistory").innerHTML=postsCache.filter(p=>p.uid===currentUser.uid).map(p=>p.url?(p.type==="video"?`<video src="${escapeHTML(p.url)}" muted></video>`:`<img src="${escapeHTML(p.url)}" alt="Post">`):`<div style="aspect-ratio:1;background:var(--panel2);display:grid;place-items:center;padding:8px;text-align:center;font-size:11px">${escapeHTML((p.caption||"Text post").slice(0,80))}</div>`).join("")||'<p class="muted small">Your posts will appear here.</p>';
+  }catch(e){console.warn("Profile load",e);}
+}
+async function openProfileEditor(){
+  const snap=await getDoc(doc(db,"users",currentUser.uid)), u=snap.exists()?snap.data():{};
+  const modal=document.createElement("div");modal.className="modal";modal.innerHTML=`<div class="modal-card"><div class="row between"><h3>Edit profile</h3><button id="closeEdit" class="ghost">Close</button></div><div class="field"><label>Display name</label><input id="editName" maxlength="60" value="${escapeHTML(u.displayName||currentUser.displayName||"")}"></div><div class="field"><label>Bio</label><textarea id="editBio" maxlength="250">${escapeHTML(u.bio||"")}</textarea></div><div class="field"><label>Profile photo (optional)</label><input id="editAvatar" type="file" accept="image/*" capture="user"></div><div class="row"><button id="removeAvatar" class="ghost" type="button">Remove photo</button><button id="saveProfile" style="flex:1">Save profile</button></div><div id="editStatus" class="status hidden"></div></div>`;
+  document.body.appendChild(modal);$("closeEdit").onclick=()=>modal.remove();$("removeAvatar").onclick=()=>{modal.dataset.removeAvatar="1";$("editAvatar").value="";alert("Profile photo will be removed when you save.");};
+  $("saveProfile").onclick=async()=>{const b=$("saveProfile");b.disabled=true;try{
+    let avatarUrl=modal.dataset.removeAvatar==="1"?"":(u.avatarUrl||"");
+    const f=$("editAvatar").files[0];if(f){if(!f.type.startsWith("image/"))throw new Error("Choose an image file.");if(f.size>10*1024*1024)throw new Error("Profile photo must be 10 MB or smaller.");avatarUrl=await uploadToCloudinary(f);}
+    const displayName=$("editName").value.trim()||"Mashia user",bio=$("editBio").value.trim();
+    await setDoc(doc(db,"users",currentUser.uid),{uid:currentUser.uid,email:currentUser.email||"",displayName,bio,avatarUrl,updatedAt:serverTimestamp()},{merge:true});
+    await updateProfile(currentUser,{displayName,photoURL:avatarUrl||null});modal.remove();renderMyProfile();$("userLabel").textContent=displayName;
+  }catch(e){alert(friendlyError(e));}finally{b.disabled=false;}};
+}
+async function findPerson(){
+  const username=$("personEmail").value.trim().replace(/^@/,"").toLowerCase();if(!username){$("peopleResult").textContent="Enter a username.";return;}
+  $("peopleResult").textContent="Searching…";
+  try{
+    const q=query(collection(db,"users"),where("username","==",username),limit(1)),s=await getDocs(q);
+    if(s.empty){$("peopleResult").innerHTML='<p class="muted">No account found with that email.</p>';return;}
+    const person=s.docs[0].data();if(person.uid===currentUser.uid){$("peopleResult").textContent="That is your own account.";return;}
+    const blocked=readLocalSet("blocked"),muted=readLocalSet("muted");
+    $("peopleResult").innerHTML=`<div class="person"><div><strong>${escapeHTML(person.displayName||"Mashia user")}</strong><div class="muted small">@${escapeHTML(person.username||person.displayName||"user")}</div></div><div class="row"><button id="followPerson">Follow</button><button id="requestFriend" class="ghost">Add friend</button></div></div>`;
+    $("followPerson").onclick=()=>toggleFollow(person.uid,$("followPerson"));
+    $("requestFriend").onclick=()=>sendFriendRequest(person.uid);
+  }catch(e){$("peopleResult").textContent=friendlyError(e);}
+}
+async function toggleFollow(uid,button){
+  try{
+    const ref=doc(db,"users",currentUser.uid,"following",uid),snap=await getDoc(ref);
+    if(snap.exists()){await deleteDoc(ref);await deleteDoc(doc(db,"users",uid,"followers",currentUser.uid));button.textContent="Follow";}
+    else{await setDoc(ref,{uid,createdAt:serverTimestamp()});await setDoc(doc(db,"users",uid,"followers",currentUser.uid),{uid:currentUser.uid,createdAt:serverTimestamp()});button.textContent="Following";await addDoc(collection(db,"users",uid,"notifications"),{type:"follow",fromUid:currentUser.uid,fromName:currentUser.displayName||"Mashia user",createdAt:serverTimestamp(),read:false});}
+    const socialRef=doc(db,"users",currentUser.uid,"stats","social"),socialSnap=await getDoc(socialRef);
+    await setDoc(socialRef,{followingCount:Math.max(0,(socialSnap.data()?.followingCount||0)+(snap.exists()?-1:1))},{merge:true});
+  }catch(e){alert("Follow action failed: "+friendlyError(e));}
+}
+async function sendFriendRequest(uid){
+  try{
+    const ref=doc(db,"friendRequests",`${currentUser.uid}_${uid}`),old=await getDoc(ref);
+    if(old.exists()){alert("A friend request has already been sent.");return;}
+    await setDoc(ref,{fromUid:currentUser.uid,toUid:uid,fromName:currentUser.displayName||"Mashia user",status:"pending",createdAt:serverTimestamp()});
+    await addDoc(collection(db,"users",uid,"notifications"),{type:"friend_request",fromUid:currentUser.uid,fromName:currentUser.displayName||"Mashia user",createdAt:serverTimestamp(),read:false});
+    alert("Friend request sent.");
+  }catch(e){alert("Could not send request: "+friendlyError(e));}
+}
+async function loadFriendRequests(){
+  try{
+    const q=query(collection(db,"friendRequests"),where("toUid","==",currentUser.uid),where("status","==","pending")),s=await getDocs(q);
+    $("friendRequests").innerHTML=s.empty?'<p class="muted small">No pending friend requests.</p>':s.docs.map(d=>`<div class="person"><span>${escapeHTML(d.data().fromName||"Mashia user")}</span><button data-accept="${d.id}">Accept</button></div>`).join("");
+    $("friendRequests").querySelectorAll("[data-accept]").forEach(b=>b.onclick=async()=>{try{await updateDoc(doc(db,"friendRequests",b.dataset.accept),{status:"accepted",acceptedAt:serverTimestamp()});loadFriendRequests();}catch(e){alert(friendlyError(e));}});
+  }catch(e){$("friendRequests").textContent="Could not load requests: "+friendlyError(e);}
+}
+async function loadNotifications(){
+  try{
+    const q=query(collection(db,"users",currentUser.uid,"notifications"),orderBy("createdAt","desc"),limit(30)),s=await getDocs(q);
+    $("notificationList").innerHTML=s.empty?"No notifications yet.":s.docs.map(d=>`<div class="comment">${escapeHTML(d.data().fromName||"Someone")} ${d.data().type==="follow"?"started following you":"sent you a friend request"}</div>`).join("");
+  }catch(e){$("notificationList").textContent="Could not load notifications: "+friendlyError(e);}
+}
+$("findPersonBtn").onclick=findPerson;
+$("muteBtn").onclick=()=>{const email=$("muteEmail").value.trim().toLowerCase();if(!email)return alert("Enter an email address.");const set=readLocalSet("muted");set.add(email);saveLocalSet("muted",set);$("muteEmail").value="";alert("Account muted on this device.");};
+$("blockBtn").onclick=()=>{const email=$("blockEmail").value.trim().toLowerCase();if(!email)return alert("Enter an email address.");const set=readLocalSet("blocked");set.add(email);saveLocalSet("blocked",set);$("blockEmail").value="";alert("Account blocked on this device. Posts with a matching email/handle are hidden when available.");};
+setTimeout(()=>{const el=$("startup");if(el)el.classList.add("done");},1900);
+
+</script>
+</body>
+</html>
